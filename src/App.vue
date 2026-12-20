@@ -4,9 +4,11 @@ import datosLibros from './data/libros.json'
 import Buscador from './components/Buscador.vue'
 import Filtros from './components/Filtros.vue'
 import ListaLibros from './components/ListaLibros.vue'
+import Paginacion from './components/Paginacion.vue'
 import Carrito from './components/Carrito.vue'
 
 const CANTIDAD_MAXIMA = 10
+const LIBROS_POR_PAGINA = 6
 const CLAVE_STORAGE = 'libreria-carrito'
 
 // Lee el carrito guardado; si no hay o está dañado, empieza vacío
@@ -23,6 +25,7 @@ const libros = ref(datosLibros)
 const busqueda = ref('')
 const genero = ref('')
 const orden = ref('')
+const paginaActual = ref(1)
 const carrito = ref(cargarCarrito())
 
 // Guarda el carrito cada vez que cambia (deep: también al cambiar cantidades)
@@ -53,6 +56,34 @@ const librosFiltrados = computed(() => {
   if (orden.value === 'asc') return [...resultado].sort((a, b) => a.precio - b.precio)
   if (orden.value === 'desc') return [...resultado].sort((a, b) => b.precio - a.precio)
   return resultado
+})
+
+// ----- Paginación -----
+const totalPaginas = computed(() =>
+  Math.max(1, Math.ceil(librosFiltrados.value.length / LIBROS_POR_PAGINA))
+)
+
+const librosPagina = computed(() => {
+  const inicio = (paginaActual.value - 1) * LIBROS_POR_PAGINA
+  return librosFiltrados.value.slice(inicio, inicio + LIBROS_POR_PAGINA)
+})
+
+const textoResultados = computed(() => {
+  const total = librosFiltrados.value.length
+  if (total === 0) return `Mostrando 0 de ${libros.value.length} libros`
+  const inicio = (paginaActual.value - 1) * LIBROS_POR_PAGINA + 1
+  const fin = Math.min(paginaActual.value * LIBROS_POR_PAGINA, total)
+  return `Mostrando ${inicio}–${fin} de ${total} libros`
+})
+
+// Al buscar, filtrar u ordenar volvemos a la primera página
+watch([busqueda, genero, orden], () => {
+  paginaActual.value = 1
+})
+
+// Al cambiar de página subimos al principio del catálogo
+watch(paginaActual, () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 })
 
 const hayFiltros = computed(() => busqueda.value !== '' || genero.value !== '' || orden.value !== '')
@@ -138,9 +169,7 @@ function vaciarCarrito() {
   <main class="container py-4">
     <header class="mb-4">
       <h1 class="h2 fw-bold">Catálogo de libros</h1>
-      <p class="text-secondary mb-0">
-        Mostrando {{ librosFiltrados.length }} de {{ libros.length }} libros
-      </p>
+      <p class="text-secondary mb-0">{{ textoResultados }}</p>
     </header>
 
     <section class="card shadow-sm mb-4">
@@ -162,10 +191,12 @@ function vaciarCarrito() {
     </section>
 
     <ListaLibros
-      :libros="librosFiltrados"
+      :libros="librosPagina"
       :mensaje-vacio="mensajeVacio"
       @anadir="anadirAlCarrito"
     />
+
+    <Paginacion v-model="paginaActual" :total-paginas="totalPaginas" />
   </main>
 
   <Carrito
