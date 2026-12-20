@@ -6,6 +6,8 @@ import Filtros from './components/Filtros.vue'
 import ListaLibros from './components/ListaLibros.vue'
 import Carrito from './components/Carrito.vue'
 
+const CANTIDAD_MAXIMA = 10
+
 const libros = ref(datosLibros)
 const busqueda = ref('')
 const genero = ref('')
@@ -56,10 +58,14 @@ const totalUnidades = computed(() =>
   carrito.value.reduce((suma, item) => suma + item.cantidad, 0)
 )
 
+function buscarEnCarrito(id) {
+  return carrito.value.find(item => item.id === id)
+}
+
 function anadirAlCarrito(libro) {
-  const existente = carrito.value.find(item => item.id === libro.id)
+  const existente = buscarEnCarrito(libro.id)
   if (existente) {
-    existente.cantidad++
+    if (existente.cantidad < CANTIDAD_MAXIMA) existente.cantidad++
   } else {
     carrito.value.push({
       id: libro.id,
@@ -71,8 +77,22 @@ function anadirAlCarrito(libro) {
   }
 }
 
+function incrementar(id) {
+  const item = buscarEnCarrito(id)
+  if (item && item.cantidad < CANTIDAD_MAXIMA) item.cantidad++
+}
+
+function decrementar(id) {
+  const item = buscarEnCarrito(id)
+  if (item && item.cantidad > 1) item.cantidad--
+}
+
 function eliminarDelCarrito(id) {
   carrito.value = carrito.value.filter(item => item.id !== id)
+}
+
+function vaciarCarrito() {
+  carrito.value = []
 }
 </script>
 
@@ -132,5 +152,12 @@ function eliminarDelCarrito(id) {
     />
   </main>
 
-  <Carrito :items="carrito" @eliminar="eliminarDelCarrito" />
+  <Carrito
+    :items="carrito"
+    :maximo="CANTIDAD_MAXIMA"
+    @incrementar="incrementar"
+    @decrementar="decrementar"
+    @eliminar="eliminarDelCarrito"
+    @vaciar="vaciarCarrito"
+  />
 </template>
