@@ -5,6 +5,8 @@ const props = defineProps({
   libro: { type: Object, required: true }
 })
 
+const emit = defineEmits(['anadir'])
+
 const ESTILOS_GENERO = {
   'Novela': { color: 'bg-primary-subtle', icono: '📖' },
   'Fantasía': { color: 'bg-success-subtle', icono: '🐉' },
@@ -32,6 +34,9 @@ const precioFormateado = computed(() =>
     </div>
     <div class="card-footer bg-white d-flex justify-content-between align-items-center">
       <span class="fs-5 fw-bold text-primary">{{ precioFormateado }}</span>
+      <button type="button" class="btn btn-primary btn-sm" @click="emit('anadir', libro)">
+        🛒 Añadir
+      </button>
     </div>
   </div>
 </template>

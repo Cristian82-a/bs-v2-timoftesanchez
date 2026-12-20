@@ -4,11 +4,13 @@ import datosLibros from './data/libros.json'
 import Buscador from './components/Buscador.vue'
 import Filtros from './components/Filtros.vue'
 import ListaLibros from './components/ListaLibros.vue'
+import Carrito from './components/Carrito.vue'
 
 const libros = ref(datosLibros)
 const busqueda = ref('')
 const genero = ref('')
 const orden = ref('')
+const carrito = ref([])
 
 // Quita tildes y pasa a minúsculas para comparar sin errores
 function normalizar(texto) {
@@ -48,12 +50,52 @@ function quitarFiltros() {
   genero.value = ''
   orden.value = ''
 }
+
+// ----- Carrito -----
+const totalUnidades = computed(() =>
+  carrito.value.reduce((suma, item) => suma + item.cantidad, 0)
+)
+
+function anadirAlCarrito(libro) {
+  const existente = carrito.value.find(item => item.id === libro.id)
+  if (existente) {
+    existente.cantidad++
+  } else {
+    carrito.value.push({
+      id: libro.id,
+      titulo: libro.titulo,
+      autor: libro.autor,
+      precio: libro.precio,
+      cantidad: 1
+    })
+  }
+}
+
+function eliminarDelCarrito(id) {
+  carrito.value = carrito.value.filter(item => item.id !== id)
+}
 </script>
 
 <template>
   <nav class="navbar navbar-dark bg-dark sticky-top">
     <div class="container">
       <span class="navbar-brand fw-bold">📚 Página Abierta</span>
+      <button
+        type="button"
+        class="btn btn-outline-light position-relative"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#carrito"
+        aria-controls="carrito"
+      >
+        🛒 Carrito
+        <span
+          v-if="totalUnidades > 0"
+          class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+        >
+          {{ totalUnidades }}
+          <span class="visually-hidden">libros en el carrito</span>
+        </span>
+      </button>
     </div>
   </nav>
 
@@ -68,10 +110,10 @@ function quitarFiltros() {
     <section class="card shadow-sm mb-4">
       <div class="card-body">
         <div class="row g-3">
-          <div class="col-md-6">
+          <div class="col-lg-6">
             <Buscador v-model="busqueda" />
           </div>
-          <div class="col-md-6">
+          <div class="col-lg-6">
             <Filtros v-model:genero="genero" v-model:orden="orden" :generos="generos" />
           </div>
         </div>
@@ -83,6 +125,12 @@ function quitarFiltros() {
       </div>
     </section>
 
-    <ListaLibros :libros="librosFiltrados" :mensaje-vacio="mensajeVacio" />
+    <ListaLibros
+      :libros="librosFiltrados"
+      :mensaje-vacio="mensajeVacio"
+      @anadir="anadirAlCarrito"
+    />
   </main>
+
+  <Carrito :items="carrito" @eliminar="eliminarDelCarrito" />
 </template>
