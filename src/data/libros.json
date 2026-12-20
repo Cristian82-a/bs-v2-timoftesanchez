@@ -1,0 +1,14 @@
+[
+  { "id": 1, "titulo": "Cien años de soledad", "autor": "Gabriel García Márquez", "genero": "Novela", "precio": 19.95, "anio": 1967, "paginas": 471 },
+  { "id": 2, "titulo": "La sombra del viento", "autor": "Carlos Ruiz Zafón", "genero": "Novela", "precio": 18.90, "anio": 2001, "paginas": 576 },
+  { "id": 3, "titulo": "El amor en los tiempos del cólera", "autor": "Gabriel García Márquez", "genero": "Novela", "precio": 17.50, "anio": 1985, "paginas": 464 },
+  { "id": 4, "titulo": "El Hobbit", "autor": "J. R. R. Tolkien", "genero": "Fantasía", "precio": 12.95, "anio": 1937, "paginas": 320 },
+  { "id": 5, "titulo": "El nombre del viento", "autor": "Patrick Rothfuss", "genero": "Fantasía", "precio": 22.90, "anio": 2007, "paginas": 880 },
+  { "id": 6, "titulo": "Harry Potter y la piedra filosofal", "autor": "J. K. Rowling", "genero": "Fantasía", "precio": 16.95, "anio": 1997, "paginas": 256 },
+  { "id": 7, "titulo": "1984", "autor": "George Orwell", "genero": "Ciencia ficción", "precio": 10.95, "anio": 1949, "paginas": 352 },
+  { "id": 8, "titulo": "Fahrenheit 451", "autor": "Ray Bradbury", "genero": "Ciencia ficción", "precio": 9.95, "anio": 1953, "paginas": 192 },
+  { "id": 9, "titulo": "Dune", "autor": "Frank Herbert", "genero": "Ciencia ficción", "precio": 21.50, "anio": 1965, "paginas": 784 },
+  { "id": 10, "titulo": "Asesinato en el Orient Express", "autor": "Agatha Christie", "genero": "Misterio", "precio": 11.90, "anio": 1934, "paginas": 256 },
+  { "id": 11, "titulo": "El código Da Vinci", "autor": "Dan Brown", "genero": "Misterio", "precio": 13.95, "anio": 2003, "paginas": 624 },
+  { "id": 12, "titulo": "La chica del tren", "autor": "Paula Hawkins", "genero": "Misterio", "precio": 14.50, "anio": 2015, "paginas": 496 }
+]
