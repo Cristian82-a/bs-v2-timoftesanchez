@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import datosLibros from './data/libros.json'
 import Buscador from './components/Buscador.vue'
 import Filtros from './components/Filtros.vue'
@@ -7,12 +7,28 @@ import ListaLibros from './components/ListaLibros.vue'
 import Carrito from './components/Carrito.vue'
 
 const CANTIDAD_MAXIMA = 10
+const CLAVE_STORAGE = 'libreria-carrito'
+
+// Lee el carrito guardado; si no hay o está dañado, empieza vacío
+function cargarCarrito() {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_STORAGE))
+    return Array.isArray(guardado) ? guardado : []
+  } catch {
+    return []
+  }
+}
 
 const libros = ref(datosLibros)
 const busqueda = ref('')
 const genero = ref('')
 const orden = ref('')
-const carrito = ref([])
+const carrito = ref(cargarCarrito())
+
+// Guarda el carrito cada vez que cambia (deep: también al cambiar cantidades)
+watch(carrito, (nuevoCarrito) => {
+  localStorage.setItem(CLAVE_STORAGE, JSON.stringify(nuevoCarrito))
+}, { deep: true })
 
 // Quita tildes y pasa a minúsculas para comparar sin errores
 function normalizar(texto) {
